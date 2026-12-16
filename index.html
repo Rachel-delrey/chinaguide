@@ -1,0 +1,1207 @@
+<meta charset="utf-8">
+<title>ChinaGuide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="ChinaGuide is an English-language guide to daily life in China for international visitors and new residents. It explains the essential apps for food, shopping, housing, transport and payments with step-by-step instructions, and has a community forum where posts can be filtered by topic, liked and created after logging in. Accounts and posts are stored locally in the browser. The design is clean and light, styled in panda black-and-white with bamboo green accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* ============================================================
+   ChinaGuide design tokens
+   Color: panda black & white + bamboo green (#5A8F5A accent,
+   warm-ink #2B2B2B text, white ground, pale gray-green cards)
+   Type: Space Grotesk for display, Inter for body,
+   Noto Sans SC for Chinese annotations
+   Layout: one contained 1080px column; sticky header; card
+   grids that reflow to a single column on phones
+   ============================================================ */
+:root{
+  --primary:#5A8F5A;
+  --primary-dark:#4A7A4A;
+  --primary-deep:#3A5F3A;
+  --primary-soft:#E9F2E9;
+  --primary-softer:#F3F7F3;
+  --ink:#2B2B2B;
+  --body-copy:#465346;
+  --muted:#6E7D6E;
+  --bg:#FFFFFF;
+  --card:#F3F7F3;
+  --line:#DEE9DE;
+  --line-strong:#C6D9C6;
+  --danger:#C0564A;
+  --danger-soft:#FBEFED;
+  --danger-line:#EBC6C0;
+  --shadow:0 1px 2px rgba(43,43,43,.05), 0 4px 14px rgba(43,43,43,.06);
+  --shadow-lg:0 12px 32px rgba(43,43,43,.14);
+  --font-display:"Space Grotesk","Inter","Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --font-body:"Inter","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --radius:14px;
+  --radius-lg:20px;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--ink);
+  font-size:15.5px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+/* the strip above the sticky header stays painted in the header's color */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+img,svg{display:block}
+a{color:var(--primary-dark);text-decoration:none}
+h1,h2,h3,h4{font-family:var(--font-display);text-wrap:balance;line-height:1.25;letter-spacing:-.015em}
+::selection{background:var(--primary-soft)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+.zh{font-style:normal;font-weight:500;color:var(--primary-deep);font-size:.92em;white-space:nowrap}
+.muted{color:var(--muted);font-weight:400}
+
+/* ---------- layout ---------- */
+.container{max-width:1080px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{display:none}
+.page.active{display:block;animation:pageIn .28s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- header ---------- */
+.site-header{
+  position:sticky;
+  top:env(safe-area-inset-top,0px);
+  z-index:50;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.header-inner{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:19px;color:var(--ink)}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--primary-soft);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.main-nav{display:flex;align-items:center;gap:2px;margin-left:6px}
+.nav-link{padding:8px 13px;border-radius:10px;color:var(--ink);font-weight:600;font-size:14.5px;transition:color .15s,background-color .15s}
+.nav-link:hover{color:var(--primary-dark);background:var(--primary-softer)}
+.nav-link.active{color:var(--primary-deep);background:var(--primary-soft)}
+.auth-area{margin-left:auto;display:flex;align-items:center;gap:10px}
+.user-chip{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px}
+.user-name{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-toggle{display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:42px;height:42px;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.nav-toggle span{display:block;width:20px;height:2px;background:var(--ink);border-radius:2px;transition:transform .2s,opacity .2s}
+.nav-toggle.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.nav-toggle.open span:nth-child(2){opacity:0}
+.nav-toggle.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* ---------- avatar ---------- */
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--primary-soft);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--primary-deep);flex:none}
+.avatar-sm{width:30px;height:30px;font-size:14px}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 22px;border-radius:999px;border:1px solid transparent;
+  font-family:var(--font-body);font-size:15px;font-weight:600;cursor:pointer;line-height:1.2;
+  transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease,border-color .16s ease,color .16s ease;
+}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(90,143,90,.28)}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-2px);box-shadow:0 8px 18px rgba(90,143,90,.35)}
+.btn-ghost{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary-dark);transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn-sm{padding:8px 16px;font-size:14px}
+.btn-block{width:100%}
+
+/* ---------- shared cards ---------- */
+.soft-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+a.soft-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--line-strong)}
+.strong-card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow)}
+
+/* ---------- page head ---------- */
+.page-head{padding-block:38px 6px}
+.page-head h1{font-size:clamp(26px,4.4vw,34px);margin-bottom:6px}
+.page-head p{color:var(--muted);max-width:640px;font-size:15.5px}
+
+/* ---------- home hero ---------- */
+.hero{
+  display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center;
+  background:linear-gradient(135deg,var(--primary-softer) 0%,#FBFDFB 70%);
+  border:1px solid var(--line);border-radius:var(--radius-lg);
+  padding-block:40px;padding-inline:max(28px,3vw);
+  margin-top:28px;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:7px;background:var(--primary-soft);
+  color:var(--primary-deep);font-weight:600;font-size:13px;padding:6px 14px;border-radius:999px;margin-bottom:16px;
+}
+.hero-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--primary)}
+.hero h1{font-size:clamp(28px,4.6vw,40px);margin-bottom:12px}
+.hero h1 .hl{color:var(--primary)}
+.hero-sub{color:var(--body-copy);font-size:16.5px;max-width:520px;margin-bottom:24px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.hero-stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat strong{display:block;font-family:var(--font-display);font-size:24px;color:var(--primary-dark);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.hero-art{display:flex;justify-content:center}
+.hero-art svg{width:min(300px,100%);height:auto}
+
+/* ---------- sections ---------- */
+.section{padding-block:38px}
+.section h2{font-size:clamp(21px,3vw,26px);margin-bottom:4px}
+.section-sub{color:var(--muted);margin-bottom:20px}
+
+/* ---------- home steps ---------- */
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step-card{display:block;color:var(--ink);padding:22px}
+.step-num{
+  display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;
+  align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:15px;
+  font-variant-numeric:tabular-nums;margin-bottom:12px;
+}
+.step-card h3{font-size:17px;margin-bottom:8px}
+.step-card p{font-size:14.5px;color:var(--body-copy)}
+.step-card b{color:var(--ink);font-weight:600}
+
+/* ---------- home app strip ---------- */
+.app-strip{display:flex;flex-wrap:wrap;gap:10px}
+.app-chip{
+  display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:9px 17px;font-weight:600;font-size:14.5px;color:var(--ink);
+  transition:transform .15s ease,border-color .15s ease,background-color .15s ease,box-shadow .15s ease;
+}
+.app-chip:hover{transform:translateY(-2px);border-color:var(--primary);background:var(--bg);box-shadow:var(--shadow)}
+
+/* ---------- guide page ---------- */
+.guide-tabs{display:flex;gap:10px;margin-block:22px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.guide-tabs::-webkit-scrollbar{display:none}
+.guide-tab{
+  flex:none;display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:11px 18px;font-family:var(--font-body);font-size:15px;font-weight:600;
+  color:var(--ink);cursor:pointer;
+  transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease;
+}
+.guide-tab:hover{transform:translateY(-2px);border-color:var(--primary);background:var(--bg);box-shadow:var(--shadow)}
+.guide-tab.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 4px 14px rgba(90,143,90,.35)}
+.guide-tab .g-emoji{font-size:18px}
+.category-intro{
+  display:flex;gap:14px;align-items:flex-start;background:var(--primary-soft);
+  border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;
+}
+.ci-emoji{width:48px;height:48px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.category-intro h2{font-size:20px;margin-bottom:2px}
+.category-intro p{color:var(--body-copy);font-size:14.5px}
+.banner{
+  background:var(--primary-soft);border:1px dashed var(--primary);color:var(--primary-deep);
+  padding:12px 18px;border-radius:12px;margin-bottom:16px;font-weight:600;font-size:14.5px;
+}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;align-items:stretch}
+.app-grid.one{grid-template-columns:minmax(min(100%,430px),560px);justify-content:center}
+.app-card{display:flex;flex-direction:column;gap:12px;padding:22px}
+.app-head{display:flex;gap:14px;align-items:flex-start}
+.app-icon{width:52px;height:52px;border-radius:14px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
+.app-name h3{font-size:18px}
+.app-sub{font-size:12.5px;color:var(--muted)}
+.app-tagline{font-size:13.5px;font-weight:700;color:var(--primary-deep)}
+.app-desc{font-size:14.5px;color:var(--body-copy)}
+.app-how{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.how-label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--primary-dark)}
+.app-how ol{margin:8px 0 0;padding-left:20px;display:grid;gap:7px}
+.app-how li{font-size:14px;color:var(--body-copy)}
+.app-how li::marker{color:var(--primary);font-weight:700}
+.app-tip{font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px;margin-top:auto}
+.app-tip b{color:var(--primary-deep)}
+
+/* ---------- community ---------- */
+.community-col{max-width:780px}
+.compose{padding:22px;margin-block:20px 0}
+.compose h3{font-size:18px;margin-bottom:14px}
+#postForm{display:grid;gap:12px}
+input[type=text],input[type=email],input[type=password],textarea,select{
+  width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+  font-family:var(--font-body);font-size:15px;color:var(--ink);background:var(--bg);
+  transition:border-color .15s,box-shadow .15s;
+}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(90,143,90,.16)}
+textarea{resize:vertical;min-height:112px}
+#postTopic{width:260px;max-width:100%}
+.compose-foot{display:flex;align-items:center;justify-content:flex-end;gap:14px}
+.char-count{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.form-error{color:var(--danger);font-size:13.5px;font-weight:600}
+.form-error:empty{display:none}
+.login-cta{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  background:var(--card);border:1px dashed var(--primary);border-radius:var(--radius);
+  padding:18px 22px;margin-block:20px 0;font-size:14.5px;color:var(--body-copy);
+}
+.topic-filter{display:flex;gap:8px;flex-wrap:wrap;margin-block:20px 16px}
+.topic-btn{
+  display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:8px 15px;font-family:var(--font-body);font-size:13.5px;font-weight:600;
+  color:var(--ink);cursor:pointer;
+  transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease;
+}
+.topic-btn:hover{transform:translateY(-2px);border-color:var(--primary);background:var(--bg)}
+.topic-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.t-count{background:rgba(43,43,43,.08);border-radius:999px;padding:0 8px;font-size:12px;font-variant-numeric:tabular-nums}
+.topic-btn.active .t-count{background:rgba(255,255,255,.25)}
+.post-list{display:grid;gap:14px}
+.post-card{display:flex;flex-direction:column;gap:10px;padding:20px}
+.post-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.post-head{display:flex;align-items:center;gap:12px}
+.post-meta{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.post-author{font-weight:700;font-size:14.5px}
+.post-time{font-size:12.5px;color:var(--muted)}
+.topic-chip{
+  margin-left:auto;background:var(--bg);border:1px solid var(--line);border-radius:999px;
+  padding:4px 12px;font-size:12.5px;font-weight:600;color:var(--primary-deep);white-space:nowrap;
+}
+.post-title{font-size:17px}
+.post-content{font-size:14.5px;color:var(--body-copy);white-space:pre-line;max-width:72ch}
+.post-foot{display:flex;justify-content:flex-end;margin-top:2px}
+.like-btn{
+  display:inline-flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--line);
+  border-radius:999px;padding:7px 16px;font-family:var(--font-body);font-weight:600;font-size:14px;
+  color:var(--muted);cursor:pointer;
+  transition:transform .15s ease,color .15s ease,border-color .15s ease,background-color .15s ease;
+}
+.like-btn:hover{transform:translateY(-2px);border-color:var(--danger-line);color:var(--danger)}
+.like-btn.liked{color:var(--danger);border-color:var(--danger-line);background:var(--danger-soft)}
+.like-btn svg{transition:transform .2s ease}
+.like-btn:hover svg{transform:scale(1.15)}
+.like-btn.liked svg path{fill:currentColor}
+.like-count{font-variant-numeric:tabular-nums}
+.empty{background:var(--card);border:1px dashed var(--line-strong);border-radius:var(--radius);padding:34px 20px;text-align:center;color:var(--muted);font-size:15px}
+.link-more{display:inline-block;margin-top:18px;font-weight:600;color:var(--primary-dark);font-size:14.5px}
+.link-more:hover{text-decoration:underline}
+
+/* ---------- auth ---------- */
+.auth-wrap{display:flex;justify-content:center;padding-block:44px 60px}
+.auth-card{width:100%;max-width:440px;padding:30px}
+.auth-card h1{font-size:28px}
+.auth-sub{color:var(--muted);font-size:14.5px;margin:6px 0 20px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:20px}
+.auth-tab{
+  border:none;background:transparent;padding:10px;border-radius:9px;font-family:var(--font-body);
+  font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;
+  transition:background-color .15s,color .15s,box-shadow .15s;
+}
+.auth-tab.active{background:var(--bg);color:var(--primary-deep);box-shadow:var(--shadow)}
+.auth-form{display:grid;gap:7px}
+.auth-form label{font-size:13.5px;font-weight:600;margin-top:8px}
+.auth-form button{margin-top:16px}
+.auth-demo{margin-top:20px;background:var(--primary-softer);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13.5px}
+.auth-demo p{margin:4px 0 12px}
+.auth-demo code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.auth-note{margin-top:16px;font-size:12.5px;color:var(--muted);line-height:1.6}
+
+/* ---------- footer ---------- */
+.site-footer{background:var(--ink);color:#DCE7DC;margin-top:52px;padding-block:44px calc(22px + env(safe-area-inset-bottom,0px))}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1.4fr;gap:32px;padding-bottom:30px}
+.site-footer .brand{color:#fff}
+.footer-brand p{color:#A9BCA9;font-size:14px;margin-top:10px;max-width:280px}
+.footer-col h4{color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.09em;margin-bottom:12px}
+.footer-col a{display:block;color:#A9BCA9;font-size:14.5px;padding:4px 0;transition:color .15s}
+.footer-col a:hover{color:#C9DCC9}
+.footer-col p{color:#A9BCA9;font-size:13.5px;line-height:1.6}
+.footer-col .zh{color:#9CC29C}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:18px;text-align:center;color:#8FA58F;font-size:13px}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:13px 22px;border-radius:12px;
+  font-size:14.5px;font-weight:600;box-shadow:var(--shadow-lg);border-left:4px solid var(--primary);
+  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:100;
+  max-width:min(560px,calc(100vw - 32px));
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.error{border-left-color:var(--danger)}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:20px;padding-top:28px}
+  .hero-art{order:-1}
+  .hero-art svg{width:min(220px,70%)}
+  .steps-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr;gap:24px}
+  .nav-toggle{display:flex}
+  .main-nav{
+    position:absolute;top:100%;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--line);
+    box-shadow:var(--shadow-lg);flex-direction:column;align-items:stretch;padding:10px 16px 16px;display:none;gap:2px;
+  }
+  .main-nav.open{display:flex}
+  .nav-link{padding:12px 14px;font-size:16px}
+}
+@media (max-width:560px){
+  .hero-stats{gap:20px}
+  .user-name{display:none}
+  .login-cta{justify-content:center;text-align:center}
+  .auth-area{gap:8px}
+  .auth-card{padding:24px 20px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#/home">
+      <span class="brand-mark">🐼</span>
+      <span class="brand-name">ChinaGuide</span>
+    </a>
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a class="nav-link" data-page="home" href="#/home">Home</a>
+      <a class="nav-link" data-page="guide" href="#/guide">Life Guide <i class="zh">生活指南</i></a>
+      <a class="nav-link" data-page="community" href="#/community">Community <i class="zh">社区论坛</i></a>
+    </nav>
+    <div class="auth-area" id="authArea"></div>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- ================= HOME ================= -->
+  <section class="page active" id="page-home">
+    <div class="container">
+      <div class="hero">
+        <div class="hero-text">
+          <span class="hero-badge">For international visitors &amp; new residents</span>
+          <h1>Life in China, <span class="hl">made simple</span></h1>
+          <p class="hero-sub">Order food, get around, find a home and pay with a QR code. Step-by-step English guides to the apps everyone in China uses, plus a community of people who have been there.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#/guide">Explore the guides</a>
+            <a class="btn btn-ghost" href="#/community">Join the community</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><strong>5</strong><span>life categories</span></div>
+            <div class="stat"><strong>12</strong><span>essential apps</span></div>
+            <div class="stat"><strong>100%</strong><span>free guide</span></div>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 340 320" width="300" height="282">
+            <circle cx="170" cy="160" r="132" fill="#E9F2E9"/>
+            <g fill="none" stroke="#5A8F5A" stroke-width="9" stroke-linecap="round">
+              <path d="M52 268 V70"/>
+              <path d="M84 272 V96" stroke-width="7"/>
+              <path d="M288 268 V64"/>
+            </g>
+            <g fill="#5A8F5A">
+              <ellipse cx="38" cy="92" rx="26" ry="9" transform="rotate(-38 38 92)"/>
+              <ellipse cx="64" cy="76" rx="24" ry="8" transform="rotate(28 64 76)"/>
+              <ellipse cx="302" cy="88" rx="26" ry="9" transform="rotate(38 302 88)"/>
+              <ellipse cx="276" cy="72" rx="24" ry="8" transform="rotate(-28 276 72)"/>
+            </g>
+            <ellipse cx="170" cy="268" rx="78" ry="30" fill="#2B2B2B"/>
+            <ellipse cx="170" cy="196" rx="82" ry="76" fill="#FFFFFF" stroke="#2B2B2B" stroke-width="3"/>
+            <ellipse cx="106" cy="236" rx="20" ry="26" fill="#2B2B2B" transform="rotate(18 106 236)"/>
+            <ellipse cx="234" cy="236" rx="20" ry="26" fill="#2B2B2B" transform="rotate(-18 234 236)"/>
+            <circle cx="170" cy="150" r="72" fill="#FFFFFF" stroke="#2B2B2B" stroke-width="3"/>
+            <circle cx="118" cy="100" r="22" fill="#2B2B2B"/>
+            <circle cx="222" cy="100" r="22" fill="#2B2B2B"/>
+            <ellipse cx="138" cy="144" rx="17" ry="23" fill="#2B2B2B" transform="rotate(-18 138 144)"/>
+            <ellipse cx="202" cy="144" rx="17" ry="23" fill="#2B2B2B" transform="rotate(18 202 144)"/>
+            <circle cx="143" cy="142" r="6.5" fill="#FFFFFF"/>
+            <circle cx="197" cy="142" r="6.5" fill="#FFFFFF"/>
+            <ellipse cx="170" cy="170" rx="9" ry="6.5" fill="#2B2B2B"/>
+            <path d="M158 182 q12 9 24 0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="122" cy="162" r="7" fill="#A9CCA9" opacity=".55"/>
+            <circle cx="218" cy="162" r="7" fill="#A9CCA9" opacity=".55"/>
+            <path d="M196 300 V120" stroke="#5A8F5A" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <g fill="#5A8F5A">
+              <ellipse cx="182" cy="150" rx="24" ry="8" transform="rotate(-32 182 150)"/>
+              <ellipse cx="212" cy="132" rx="22" ry="7" transform="rotate(24 212 132)"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <section class="section">
+        <h2>Start here <span class="zh">三步上手</span></h2>
+        <p class="section-sub">Three things to set up in your first week.</p>
+        <div class="steps-grid">
+          <a class="step-card soft-card" href="#/guide/payments">
+            <span class="step-num">1</span>
+            <h3>Set up payments</h3>
+            <p>Link an international card to <b>Alipay 支付宝</b> or <b>WeChat Pay 微信支付</b>. It takes minutes, and most places don't take cash.</p>
+          </a>
+          <a class="step-card soft-card" href="#/guide/transport">
+            <span class="step-num">2</span>
+            <h3>Get around</h3>
+            <p><b>Amap 高德地图</b> for maps, <b>DiDi 滴滴出行</b> for rides and <b>12306 铁路12306</b> for train tickets.</p>
+          </a>
+          <a class="step-card soft-card" href="#/community">
+            <span class="step-num">3</span>
+            <h3>Ask the community</h3>
+            <p>Real answers from people already living in China about food, rentals, visas, anything.</p>
+          </a>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Essential apps <span class="zh">必备 App</span></h2>
+        <p class="section-sub">Tap an app to jump straight to its guide.</p>
+        <div class="app-strip" id="appStrip"></div>
+      </section>
+
+      <section class="section">
+        <h2>Latest from the community <span class="zh">最新分享</span></h2>
+        <div class="post-list" id="homePosts"></div>
+        <a class="link-more" href="#/community">See all posts →</a>
+      </section>
+    </div>
+  </section>
+
+  <!-- ================= LIFE GUIDE ================= -->
+  <section class="page" id="page-guide">
+    <div class="container">
+      <div class="page-head">
+        <h1>Life Guide <span class="zh">生活指南</span></h1>
+        <p>Pick a category and follow the steps. Every essential app, explained in English.</p>
+      </div>
+      <div class="guide-tabs" id="guideTabs" role="tablist"></div>
+      <div id="guidePanel"></div>
+    </div>
+  </section>
+
+  <!-- ================= COMMUNITY ================= -->
+  <section class="page" id="page-community">
+    <div class="container">
+      <div class="community-col">
+        <div class="page-head">
+          <h1>Community <span class="zh">社区论坛</span></h1>
+          <p>Real experiences from people living in and visiting China. Log in to like posts and share your own.</p>
+        </div>
+
+        <div class="compose soft-card" id="composeBox">
+          <h3>Share your experience <span class="zh">发帖</span></h3>
+          <form id="postForm" novalidate>
+            <input id="postTitle" type="text" maxlength="80" placeholder="Title — e.g. How I rented an apartment in Chengdu">
+            <select id="postTopic" aria-label="Topic"></select>
+            <textarea id="postBody" maxlength="600" placeholder="Tell us what happened, what you learned, what you would do differently…"></textarea>
+            <div class="compose-foot">
+              <span class="char-count" id="charCount">0 / 600</span>
+              <button type="submit" class="btn btn-primary">Post it 🎋</button>
+            </div>
+            <p class="form-error" id="postError" role="alert"></p>
+          </form>
+        </div>
+
+        <div class="login-cta" id="loginCta">
+          <p><b>Log in</b> to like posts and share your own experience. It's free, and your data stays in your browser.</p>
+          <a class="btn btn-primary" href="#/auth">Log in / Register</a>
+        </div>
+
+        <div class="topic-filter" id="topicFilter"></div>
+        <div class="post-list" id="postList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AUTH ================= -->
+  <section class="page" id="page-auth">
+    <div class="container">
+      <div class="auth-wrap">
+        <div class="auth-card strong-card">
+          <h1>Welcome <span class="zh">欢迎</span></h1>
+          <p class="auth-sub">Log in to like posts and share your experience. Everything stays in your browser.</p>
+
+          <div class="auth-tabs" role="tablist">
+            <button class="auth-tab active" data-tab="login" role="tab">Log in <i class="zh">登录</i></button>
+            <button class="auth-tab" data-tab="register" role="tab">Register <i class="zh">注册</i></button>
+          </div>
+
+          <form id="loginForm" class="auth-form" novalidate>
+            <label for="loginId">Username or email</label>
+            <input id="loginId" type="text" autocomplete="username" placeholder="demo">
+            <label for="loginPw">Password</label>
+            <input id="loginPw" type="password" autocomplete="current-password" placeholder="••••••••">
+            <p class="form-error" id="loginError" role="alert"></p>
+            <button type="submit" class="btn btn-primary btn-block">Log in</button>
+          </form>
+
+          <form id="registerForm" class="auth-form" novalidate hidden>
+            <label for="regUser">Username <span class="muted">(3–16 letters, numbers or _)</span></label>
+            <input id="regUser" type="text" autocomplete="username" placeholder="pandalover">
+            <label for="regEmail">Email</label>
+            <input id="regEmail" type="email" autocomplete="email" placeholder="you@example.com">
+            <label for="regPw">Password <span class="muted">(min 6 characters)</span></label>
+            <input id="regPw" type="password" autocomplete="new-password" placeholder="••••••••">
+            <label for="regPw2">Confirm password</label>
+            <input id="regPw2" type="password" autocomplete="new-password" placeholder="••••••••">
+            <p class="form-error" id="regError" role="alert"></p>
+            <button type="submit" class="btn btn-primary btn-block">Create account</button>
+          </form>
+
+          <div class="auth-demo">
+            <b>🔑 Demo account</b>
+            <p>Username <code>demo</code> · Password <code>demo123</code></p>
+            <button type="button" class="btn btn-ghost btn-sm" id="fillDemo">Use demo account</button>
+          </div>
+          <p class="auth-note">🔒 This is a front-end demo. Accounts, posts and likes are stored only in your browser's local storage and never sent to a server, so please don't use a real password.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#/home">
+          <span class="brand-mark">🐼</span>
+          <span class="brand-name">ChinaGuide</span>
+        </a>
+        <p>A friendly English guide to daily life in China, from setting up payments to finding post-dinner hotpot.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <a href="#/home">Home</a>
+        <a href="#/guide">Life Guide <span class="zh">生活指南</span></a>
+        <a href="#/community">Community <span class="zh">社区论坛</span></a>
+        <a href="#/auth">Log in / Register <span class="zh">登录 / 注册</span></a>
+      </div>
+      <div class="footer-col">
+        <h4>Good to know</h4>
+        <p>This is a demo site. Accounts, posts and likes live in your browser's local storage, so clearing your browser data resets everything. No server, no tracking.</p>
+      </div>
+    </div>
+    <p class="footer-bottom">© 2026 ChinaGuide · Made with 🐼 and 🎋</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ==================== Utilities ==================== */
+var $ = function(s, r){ return (r || document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+var mem = {};
+var store = {
+  get: function(k, fb){
+    try{ var v = localStorage.getItem('cg_' + k); return v === null ? fb : JSON.parse(v); }
+    catch(e){ return (k in mem) ? mem[k] : fb; }
+  },
+  set: function(k, v){
+    try{ localStorage.setItem('cg_' + k, JSON.stringify(v)); }
+    catch(e){ mem[k] = v; }
+  },
+  del: function(k){
+    try{ localStorage.removeItem('cg_' + k); }
+    catch(e){ delete mem[k]; }
+  }
+};
+function hashPw(s){
+  var h = 5381;
+  for(var i = 0; i < s.length; i++){ h = ((h << 5) + h + s.charCodeAt(i)) | 0; }
+  return 'h' + (h >>> 0).toString(36);
+}
+function relTime(ts){
+  var m = Math.floor((Date.now() - ts) / 60000);
+  if(m < 1) return 'Just now';
+  if(m < 60) return m + ' min ago';
+  var h = Math.floor(m / 60);
+  if(h < 24) return h + (h === 1 ? ' hour' : ' hours') + ' ago';
+  var d = Math.floor(h / 24);
+  if(d < 30) return d + (d === 1 ? ' day' : ' days') + ' ago';
+  return new Date(ts).toLocaleDateString();
+}
+var HEART = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+
+/* ==================== Static data ==================== */
+var DATA_VERSION = 1;
+
+var TOPICS = [
+  { id: 'all',       label: 'All',       zh: '全部' },
+  { id: 'food',      label: 'Food',      zh: '吃', emoji: '🥢' },
+  { id: 'shopping',  label: 'Shopping',  zh: '穿', emoji: '🛍️' },
+  { id: 'housing',   label: 'Housing',   zh: '住', emoji: '🏠' },
+  { id: 'transport', label: 'Transport', zh: '行', emoji: '🚇' },
+  { id: 'payments',  label: 'Payments',  zh: '支付', emoji: '💳' }
+];
+
+var GUIDES = {
+  food: {
+    emoji: '🥢', en: 'Food', zh: '吃', title: 'Eat &amp; order in',
+    intro: 'Food delivery and restaurant hunting, from late-night noodles to hotpot with friends.',
+    apps: [
+      {
+        emoji: '🛵', en: 'Meituan', zh: '美团', pinyin: 'Měituán',
+        tagline: 'The everything app for local life',
+        desc: 'Food delivery, groceries, restaurant deals, movie tickets and bike sharing in one app.',
+        steps: [
+          'Download the app and register with your phone number.',
+          'Tap 外卖 (wàimài · delivery) and pick a restaurant nearby.',
+          'Add dishes, confirm your address and pay with WeChat Pay or Alipay.',
+          'Track the rider on the live map until your food arrives.'
+        ],
+        tip: 'Red 优惠 (yōuhuì) badges mean discounts — tap them before checkout.'
+      },
+      {
+        emoji: '🍜', en: 'Ele.me', zh: '饿了么', pinyin: 'Èleme',
+        tagline: 'Fast food delivery with coupons',
+        desc: 'Meituan\'s delivery rival, with the same restaurants and often better welcome coupons.',
+        steps: [
+          'Register with your phone number and allow location access.',
+          'Browse restaurants or search a dish, e.g. 饺子 (jiǎozi · dumplings).',
+          'Order and pay — foreign cards work through Alipay or WeChat Pay.',
+          'Rate your order after delivery to collect coupons.'
+        ],
+        tip: 'New accounts usually get a welcome pack of 红包 (hóngbāo · red-packet coupons).'
+      },
+      {
+        emoji: '⭐', en: 'Dianping', zh: '大众点评', pinyin: 'Dàzhòng Diǎnpíng',
+        tagline: 'China\'s answer to Yelp',
+        desc: 'Reviews, ratings and photos for millions of restaurants, plus remote queues and table booking.',
+        steps: [
+          'Open the app and allow location to see what is around you.',
+          'Search a cuisine or dish, e.g. 火锅 (huǒguō · hotpot).',
+          'Check ratings, photos and the 人均 (rénjūn · price per person).',
+          'Use 排队 (páiduì · queue) to join the waiting list remotely.'
+        ],
+        tip: 'Look for ratings of 4.5+ and photos of the dining room, not just the food.'
+      }
+    ]
+  },
+  shopping: {
+    emoji: '🛍️', en: 'Shopping', zh: '穿', title: 'Shop online',
+    intro: 'Taobao is the starting point for almost everything you will ever need to buy.',
+    apps: [
+      {
+        emoji: '🛍️', en: 'Taobao', zh: '淘宝', pinyin: 'Táobǎo',
+        tagline: 'China\'s biggest online marketplace',
+        desc: 'Millions of sellers with unbeatable prices for clothes, home goods, electronics and almost anything else.',
+        steps: [
+          'Register with your phone number, then set the app language to English in settings.',
+          'Search in English or Chinese and filter by rating and sales.',
+          'Always open the 尺码表 (chǐmǎ biǎo · size chart) — Chinese sizes run small.',
+          'Pay, track the parcel, and request 退款 (tuìkuǎn · refund) if it is not right.'
+        ],
+        tip: 'For electronics, JD.com 京东 ships faster and handles returns more easily.'
+      }
+    ]
+  },
+  housing: {
+    emoji: '🏠', en: 'Housing', zh: '住', title: 'Stay &amp; settle',
+    intro: 'Book a hotel for tonight or find a long-term apartment, all in English.',
+    apps: [
+      {
+        emoji: '🏨', en: 'Trip.com', zh: '携程国际', pinyin: 'Xiéchéng International',
+        tagline: 'Hotels, flights &amp; trains in English',
+        desc: 'The international version of Ctrip 携程. Book hotels, flights and train tickets in English and pay with a foreign card.',
+        steps: [
+          'Choose Hotels, Flights or Trains and search in English.',
+          'Filter by district, price and the "accepts foreign guests" option.',
+          'Pay with Visa or Mastercard — no Chinese bank card needed.',
+          'At check-in, show the booking and your passport 护照 (hùzhào).'
+        ],
+        tip: 'You can buy high-speed rail tickets here too, if the 12306 app feels too hard.'
+      },
+      {
+        emoji: '🏠', en: 'Ziroom', zh: '自如', pinyin: 'Zìrú',
+        tagline: 'Furnished long-term rentals',
+        desc: 'Standardized, furnished apartments with clear contracts and English-speaking agents.',
+        steps: [
+          'Search by district and budget — the photos are usually accurate.',
+          'Book a viewing 约看房 (yuē kànfáng) directly in the app.',
+          'Sign the standard contract with your passport as ID.',
+          'Pay the deposit 押金 (yājīn) and first rent through the app.'
+        ],
+        tip: 'Ask about the deposit refund policy before signing — contracts usually run 6–12 months.'
+      },
+      {
+        emoji: '🏡', en: 'Beike', zh: '贝壳找房', pinyin: 'Bèiké Zhǎofáng',
+        tagline: 'Find rentals and agents',
+        desc: 'A large listings platform for apartments and rental agents across Chinese cities.',
+        steps: [
+          'Tap 租房 (zūfáng · rent) and search your target area.',
+          'Message the agent in the app — a translator app helps.',
+          'View the place and check the 房产证 (fángchǎnzhèng · property deed).',
+          'Sign the contract and register with the local police station if needed.'
+        ],
+        tip: 'Never pay a deposit before viewing, and always verify the landlord\'s ID.'
+      }
+    ]
+  },
+  transport: {
+    emoji: '🚇', en: 'Transport', zh: '行', title: 'Get around',
+    intro: 'Maps, rides and trains — the three apps that keep you moving.',
+    apps: [
+      {
+        emoji: '🗺️', en: 'Amap', zh: '高德地图', pinyin: 'Gāodé Dìtú',
+        tagline: 'The most accurate map in China',
+        desc: 'More accurate than Google Maps in China, with English navigation and metro directions.',
+        steps: [
+          'Download Amap and allow precise location access.',
+          'Set the app language to English in 设置 (shèzhì · settings).',
+          'Search places in English or Chinese — both usually work.',
+          'Use 公交 (gōngjiāo · transit) mode to see metro and bus routes.'
+        ],
+        tip: 'Amap even tells you which metro exit to take. Trust it.'
+      },
+      {
+        emoji: '🚗', en: 'DiDi', zh: '滴滴出行', pinyin: 'Dīdī Chūxíng',
+        tagline: 'China\'s answer to Uber',
+        desc: 'Ride-hailing with an English interface, in-app translation and foreign card support.',
+        steps: [
+          'Register with your phone number.',
+          'Switch the app to English in settings — menus and driver chat messages translate.',
+          'Set pickup and drop-off points, then choose a car type.',
+          'Pay in-app with an international card or Alipay.'
+        ],
+        tip: 'Wait at a clear landmark — narrow lanes confuse drivers and navigation alike.'
+      },
+      {
+        emoji: '🚄', en: '12306', zh: '铁路12306', pinyin: 'Tiělù 12306',
+        tagline: 'Official train tickets',
+        desc: 'The official China Railway app for high-speed 高铁 (gāotiě) and regular trains.',
+        steps: [
+          'Register and verify your passport 护照 — it takes about a day.',
+          'Search trains, e.g. Shanghai → Beijing, and pick a departure.',
+          'Choose a seat class like 二等座 (èrděng zuò · 2nd class).',
+          'Pay, then board with your passport only — tickets are ID-linked.'
+        ],
+        tip: 'Book 1–2 weeks ahead around holidays like 春节 (chūnjié · Spring Festival).'
+      }
+    ]
+  },
+  payments: {
+    emoji: '💳', en: 'Payments', zh: '支付', title: 'Pay like a local',
+    intro: 'Cash is rare in China — QR-code payments are everywhere. Set these up first.',
+    note: 'Set up at least one of these before you arrive. Both accept international cards, and small shops may only accept one of them.',
+    apps: [
+      {
+        emoji: '💳', en: 'Alipay', zh: '支付宝', pinyin: 'Zhīfùbǎo',
+        tagline: 'Pay with a foreign card in minutes',
+        desc: 'Scan a QR code and pay. Works with Visa, Mastercard and other international cards, with no Chinese bank account needed.',
+        steps: [
+          'Download Alipay and register with your phone number.',
+          'Verify your identity with your passport 护照 and a selfie.',
+          'Add an international card (Visa, Mastercard and more work).',
+          'Pay by scanning the shop\'s QR code, or show yours.'
+        ],
+        tip: 'Payments under ¥200 are free; above that a fee of about 3% applies.'
+      },
+      {
+        emoji: '💬', en: 'WeChat Pay', zh: '微信支付', pinyin: 'Wēixìn Zhīfù',
+        tagline: 'The wallet inside WeChat',
+        desc: 'The payment wallet inside WeChat 微信, the messaging app everyone in China uses.',
+        steps: [
+          'Download WeChat 微信 and register with your phone number.',
+          'Go to Me → Services → Wallet 钱包 (qiánbāo).',
+          'Add an international card and verify with your passport.',
+          'Use 收付款 (shōufùkuǎn · receive &amp; pay) to show your payment code.'
+        ],
+        tip: 'You will need WeChat for chatting anyway — making it your wallet too kills two birds with one stone.'
+      }
+    ]
+  }
+};
+
+var FEATURED_APPS = [
+  { emoji: '💳', name: 'Alipay',    zh: '支付宝',     cat: 'payments' },
+  { emoji: '💬', name: 'WeChat Pay', zh: '微信支付',  cat: 'payments' },
+  { emoji: '🗺️', name: 'Amap',     zh: '高德地图',   cat: 'transport' },
+  { emoji: '🚗', name: 'DiDi',     zh: '滴滴出行',   cat: 'transport' },
+  { emoji: '🚄', name: '12306',    zh: '铁路12306', cat: 'transport' },
+  { emoji: '🛵', name: 'Meituan',  zh: '美团',       cat: 'food' },
+  { emoji: '🛍️', name: 'Taobao',  zh: '淘宝',       cat: 'shopping' },
+  { emoji: '🏨', name: 'Trip.com', zh: '携程国际',   cat: 'housing' }
+];
+
+var SEED_POSTS = [
+  { id: 'sp1', author: 'Mia 🇺🇸', topic: 'food', time: '2 days ago', likes: 24,
+    title: 'My first Meituan order in Beijing',
+    content: 'Ordering food without Chinese felt impossible, until I tried Meituan\'s photo-based menu. I scrolled the pictures, tapped 加入购物车 (add to cart) and paid with my foreign card through Alipay. Delivery was at my door in 28 minutes — faster than any app back home.' },
+  { id: 'sp2', author: 'Lucas 🇩🇪', topic: 'transport', time: '4 days ago', likes: 18,
+    title: '12306: passport-only train travel works',
+    content: 'I was nervous about taking the high-speed train 高铁 with just my passport, but 12306 verification took one evening. Boarding is a pure ID scan — no paper ticket at all. Shanghai to Beijing in 4.5 hours, and the seats felt like business class.' },
+  { id: 'sp3', author: 'Sofia 🇪🇸', topic: 'payments', time: '5 days ago', likes: 31,
+    title: 'Linked my Visa to Alipay in 10 minutes',
+    content: 'A passport photo and a selfie was all it took. Now I scan QR codes everywhere, even at the tiny fruit stand on the corner. Note: small payments under ¥200 had no fee, then about 3% kicked in on bigger amounts.' },
+  { id: 'sp4', author: 'Noah 🇬🇧', topic: 'shopping', time: '1 week ago', likes: 12,
+    title: 'Taobao sizing, saved by the size chart',
+    content: 'Chinese sizes run small — I learned this after my first hoodie fit like a crop top. Now I always open the 尺码表 (size chart) and measure against clothes I already own. Refunds 退款 are easy if the seller cooperates.' },
+  { id: 'sp5', author: 'Yuki 🇯🇵', topic: 'housing', time: '1 week ago', likes: 15,
+    title: 'Apartment hunting on Ziroom without an agent',
+    content: 'The 自如 app let me book viewings directly, and the agent brought a translator app for the contract signing. One month deposit 押金 plus one month rent to start. Furnished, clean, and the contract was standard — no surprises.' },
+  { id: 'sp6', author: 'Emma 🇫🇷', topic: 'food', time: '2 weeks ago', likes: 27,
+    title: 'Dianping found me the best hotpot in town',
+    content: 'I filter by 4.5+ rating and sort by 人气 (popularity). The queue function 排队 got me a table before I even left the metro. My rule: if the photos show locals in the dining room, it\'s good.' },
+  { id: 'sp7', author: 'Leo 🇦🇺', topic: 'transport', time: '2 weeks ago', likes: 9,
+    title: 'DiDi English mode tips',
+    content: 'Switch DiDi to English in settings and the app translates chat messages with your driver automatically. Pro tip: stand at a clear pickup point — narrow alleys confuse everyone, local or not.' },
+  { id: 'sp8', author: 'Anna 🇮🇹', topic: 'payments', time: '3 weeks ago', likes: 22,
+    title: 'WeChat Pay vs Alipay — just get both',
+    content: 'I set up both in one afternoon. WeChat Pay because everyone already has WeChat, Alipay because it accepted my card faster. Small shops sometimes take only one, so having both QR codes ready avoids the awkward dance at the counter.' }
+];
+
+/* ==================== Seed & auth state ==================== */
+(function(){
+  if(store.get('v', 0) !== DATA_VERSION){
+    if(!store.get('users', null)){
+      store.set('users', [
+        { username: 'demo', email: 'demo@chinaguide.com', pw: hashPw('demo123'), joined: Date.now() }
+      ]);
+    }
+    store.set('posts', SEED_POSTS);
+    store.set('likes', {});
+    store.set('v', DATA_VERSION);
+  }
+})();
+
+function currentUser(){ return store.get('session', null); }
+
+function findUser(id){
+  var q = id.toLowerCase();
+  var users = store.get('users', []);
+  for(var i = 0; i < users.length; i++){
+    var u = users[i];
+    if(u.username.toLowerCase() === q || u.email.toLowerCase() === q) return u;
+  }
+  return null;
+}
+
+function attemptLogin(id, pw){
+  var u = findUser(id);
+  if(!u) return { ok: false, msg: 'No account found with that username or email.' };
+  if(u.pw !== hashPw(pw)) return { ok: false, msg: 'Incorrect password. Try again.' };
+  store.set('session', { username: u.username, email: u.email });
+  return { ok: true, user: u };
+}
+
+function attemptRegister(username, email, pw, pw2){
+  if(!/^[A-Za-z0-9_]{3,16}$/.test(username))
+    return { ok: false, msg: 'Username must be 3–16 characters using letters, numbers or underscores.' };
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return { ok: false, msg: 'Please enter a valid email address.' };
+  if(pw.length < 6)
+    return { ok: false, msg: 'Password must be at least 6 characters.' };
+  if(pw !== pw2)
+    return { ok: false, msg: 'Passwords do not match.' };
+  var users = store.get('users', []);
+  var uq = username.toLowerCase();
+  var eq = email.toLowerCase();
+  for(var i = 0; i < users.length; i++){
+    if(users[i].username.toLowerCase() === uq) return { ok: false, msg: 'That username is already taken.' };
+    if(users[i].email.toLowerCase() === eq) return { ok: false, msg: 'That email is already registered.' };
+  }
+  var user = { username: username, email: email, pw: hashPw(pw), joined: Date.now() };
+  users.push(user);
+  store.set('users', users);
+  store.set('session', { username: username, email: email });
+  return { ok: true, user: user };
+}
+
+function doLogout(){
+  store.set('session', null);
+  updateAuthUI();
+  toast('Logged out. See you soon! 👋');
+  if(location.hash === '#/auth'){ location.hash = '#/home'; }
+  else{ router(); }
+}
+
+/* ==================== UI helpers ==================== */
+var toastTimer = null;
+function toast(msg, type){
+  var t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type === 'error' ? ' error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3000);
+}
+
+function needLogin(msg){
+  toast(msg || 'Please log in first 🔒');
+  try{ sessionStorage.setItem('cg_return', location.hash || '#/community'); }catch(e){}
+  setTimeout(function(){ if(location.hash !== '#/auth') location.hash = '#/auth'; }, 800);
+}
+
+function afterAuthSuccess(){
+  updateAuthUI();
+  var back = '#/community';
+  try{
+    back = sessionStorage.getItem('cg_return') || back;
+    sessionStorage.removeItem('cg_return');
+  }catch(e){}
+  if(location.hash === back){ router(); }
+  else{ location.hash = back; }
+}
+
+function updateAuthUI(){
+  var area = $('#authArea');
+  var u = currentUser();
+  if(u){
+    area.innerHTML =
+      '<span class="user-chip"><span class="avatar avatar-sm">' + esc(u.username.charAt(0).toUpperCase()) + '</span>' +
+      '<span class="user-name">' + esc(u.username) + '</span></span>' +
+      '<button class="btn btn-ghost btn-sm" id="logoutBtn">Log out</button>';
+  }else{
+    area.innerHTML = '<a class="btn btn-primary btn-sm" href="#/auth">Log in</a>';
+  }
+}
+
+function closeNav(){
+  $('#mainNav').classList.remove('open');
+  $('#navToggle').classList.remove('open');
+  $('#navToggle').setAttribute('aria-expanded', 'false');
+}
+
+/* ==================== Routing ==================== */
+var state = { guideCat: 'food', postFilter: 'all' };
+var PAGES = ['home', 'guide', 'community', 'auth'];
+
+function router(){
+  var h = location.hash.replace(/^#\/?/, '') || 'home';
+  var parts = h.split('/');
+  var page = PAGES.indexOf(parts[0]) !== -1 ? parts[0] : 'home';
+  var arg = parts[1] || null;
+
+  $$('.page').forEach(function(p){ p.classList.toggle('active', p.id === 'page-' + page); });
+  $$('.nav-link').forEach(function(a){ a.classList.toggle('active', a.dataset.page === page); });
+
+  if(page === 'guide'){ if(arg && GUIDES[arg]) state.guideCat = arg; renderGuide(); }
+  if(page === 'community'){ renderPosts(); }
+  if(page === 'home'){ renderHomePosts(); }
+  if(page === 'auth'){ setAuthError('login', ''); setAuthError('register', ''); }
+
+  closeNav();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', router);
+
+/* ==================== Guide page ==================== */
+function renderGuide(){
+  var tabs = $('#guideTabs');
+  tabs.innerHTML = Object.keys(GUIDES).map(function(id){
+    var g = GUIDES[id];
+    return '<button class="guide-tab' + (state.guideCat === id ? ' active' : '') + '" data-cat="' + id + '" role="tab" aria-selected="' + (state.guideCat === id) + '">' +
+      '<span class="g-emoji">' + g.emoji + '</span><span>' + g.en + ' <i class="zh">' + g.zh + '</i></span></button>';
+  }).join('');
+
+  var g = GUIDES[state.guideCat];
+  var panel = $('#guidePanel');
+  var html =
+    '<div class="category-intro"><span class="ci-emoji">' + g.emoji + '</span>' +
+    '<div><h2>' + g.title + ' <span class="zh">' + g.zh + '</span></h2><p>' + g.intro + '</p></div></div>';
+  if(g.note) html += '<div class="banner">💡 ' + g.note + '</div>';
+  html += '<div class="app-grid' + (g.apps.length === 1 ? ' one' : '') + '">' +
+    g.apps.map(function(a){
+      return '<article class="app-card soft-card">' +
+        '<div class="app-head"><span class="app-icon">' + a.emoji + '</span>' +
+        '<div class="app-name"><h3>' + a.en + ' <span class="zh">' + a.zh + '</span></h3>' +
+        '<p class="app-sub">' + a.pinyin + '</p>' +
+        '<p class="app-tagline">' + a.tagline + '</p></div></div>' +
+        '<p class="app-desc">' + a.desc + '</p>' +
+        '<div class="app-how"><span class="how-label">How to use</span><ol>' +
+        a.steps.map(function(s){ return '<li>' + s + '</li>'; }).join('') +
+        '</ol></div>' +
+        '<p class="app-tip"><b>💡 Tip:</b> ' + a.tip + '</p>' +
+      '</article>';
+    }).join('') +
+    '</div>';
+  panel.innerHTML = html;
+}
+
+/* ==================== Community ==================== */
+function getPosts(){ return store.get('posts', []); }
+
+function isLiked(postId){
+  var u = currentUser();
+  if(!u) return false;
+  var likes = store.get('likes', {});
+  return !!(likes[u.username] && likes[u.username].indexOf(postId) !== -1);
+}
+
+function postCard(p){
+  var liked = isLiked(p.id);
+  var avatar = p.flag ? p.flag : esc(String(p.author || '?').charAt(0).toUpperCase());
+  var t = TOPICS.filter(function(x){ return x.id === p.topic; })[0] || TOPICS[0];
+  return '<article class="post-card soft-card">' +
+    '<div class="post-head">' +
+      '<span class="avatar">' + avatar + '</span>' +
+      '<div class="post-meta"><span class="post-author">' + esc(p.author) + '</span>' +
+      '<span class="post-time">' + (p.ts ? relTime(p.ts) : esc(p.time)) + '</span></div>' +
+      '<span class="topic-chip">' + t.emoji + ' ' + t.label + ' <i class="zh">' + t.zh + '</i></span>' +
+    '</div>' +
+    '<h3 class="post-title">' + esc(p.title) + '</h3>' +
+    '<p class="post-content">' + esc(p.content) + '</p>' +
+    '<div class="post-foot">' +
+      '<button class="like-btn' + (liked ? ' liked' : '') + '" data-like="' + p.id + '" aria-pressed="' + liked + '">' +
+        HEART + '<span class="like-count">' + p.likes + '</span>' +
+      '</button>' +
+    '</div>' +
+  '</article>';
+}
+
+function renderPosts(){
+  var u = currentUser();
+  $('#composeBox').hidden = !u;
+  $('#loginCta').hidden = !!u;
+
+  var posts = getPosts();
+  $('#topicFilter').innerHTML = TOPICS.map(function(t){
+    var n = t.id === 'all' ? posts.length : posts.filter(function(p){ return p.topic === t.id; }).length;
+    return '<button class="topic-btn' + (state.postFilter === t.id ? ' active' : '') + '" data-topic="' + t.id + '">' +
+      (t.id === 'all' ? '' : t.emoji + ' ') + t.label + ' <i class="zh">' + t.zh + '</i>' +
+      '<span class="t-count">' + n + '</span></button>';
+  }).join('');
+
+  var list = posts.filter(function(p){ return state.postFilter === 'all' || p.topic === state.postFilter; });
+  $('#postList').innerHTML = list.length
+    ? list.map(postCard).join('')
+    : '<div class="empty">🌱 No posts in this topic yet — be the first to share your experience.</div>';
+}
+
+function renderHomePosts(){
+  $('#homePosts').innerHTML = getPosts().slice(0, 3).map(postCard).join('');
+}
+
+function toggleLike(postId){
+  var user = currentUser();
+  if(!user){ needLogin('Log in to like posts 🔒'); return; }
+  var posts = store.get('posts', []);
+  var post = posts.filter(function(p){ return p.id === postId; })[0];
+  if(!post) return;
+  var likes = store.get('likes', {});
+  var mine = likes[user.username] || [];
+  if(mine.indexOf(postId) !== -1){
+    likes[user.username] = mine.filter(function(x){ return x !== postId; });
+    post.likes = Math.max(0, post.likes - 1);
+  }else{
+    likes[user.username] = mine.concat(postId);
+    post.likes += 1;
+  }
+  store.set('likes', likes);
+  store.set('posts', posts);
+  renderPosts();
+  renderHomePosts();
+}
+
+/* ==================== Auth page ==================== */
+function setAuthError(form, msg){ $('#' + form + 'Error').textContent = msg; }
+
+$$('.auth-tab').forEach(function(t){
+  t.addEventListener('click', function(){
+    var tab = t.dataset.tab;
+    $$('.auth-tab').forEach(function(x){ x.classList.toggle('active', x === t); });
+    $('#loginForm').hidden = tab !== 'login';
+    $('#registerForm').hidden = tab !== 'register';
+    setAuthError('login', '');
+    setAuthError('register', '');
+  });
+});
+
+$('#loginForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var r = attemptLogin($('#loginId').value.trim(), $('#loginPw').value);
+  if(!r.ok){ setAuthError('login', r.msg); return; }
+  toast('Welcome back, ' + r.user.username + '! 🎉');
+  afterAuthSuccess();
+});
+
+$('#registerForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var r = attemptRegister(
+    $('#regUser').value.trim(),
+    $('#regEmail').value.trim(),
+    $('#regPw').value,
+    $('#regPw2').value
+  );
+  if(!r.ok){ setAuthError('register', r.msg); return; }
+  toast('Account created — welcome, ' + r.user.username + '! 🎉');
+  afterAuthSuccess();
+});
+
+$('#fillDemo').addEventListener('click', function(){
+  $$('.auth-tab').forEach(function(x){ x.classList.toggle('active', x.dataset.tab === 'login'); });
+  $('#loginForm').hidden = false;
+  $('#registerForm').hidden = true;
+  $('#loginId').value = 'demo';
+  $('#loginPw').value = 'demo123';
+  setAuthError('login', '');
+  toast('Demo credentials filled — press Log in.');
+});
+
+/* ==================== Post form ==================== */
+$('#postForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var user = currentUser();
+  if(!user){ needLogin('Log in to share your experience 🔒'); return; }
+  var title = $('#postTitle').value.trim();
+  var body = $('#postBody').value.trim();
+  var topic = $('#postTopic').value;
+  var err = $('#postError');
+  if(title.length < 5){ err.textContent = 'Title is too short — at least 5 characters.'; return; }
+  if(body.length < 10){ err.textContent = 'Tell us a bit more — at least 10 characters.'; return; }
+  err.textContent = '';
+  var posts = store.get('posts', []);
+  posts.unshift({ id: 'p' + Date.now(), author: user.username, topic: topic, title: title, content: body, ts: Date.now(), likes: 0 });
+  store.set('posts', posts);
+  $('#postForm').reset();
+  $('#charCount').textContent = '0 / 600';
+  state.postFilter = 'all';
+  renderPosts();
+  toast('Your post is live! 🎉');
+});
+
+$('#postBody').addEventListener('input', function(e){
+  $('#charCount').textContent = e.target.value.length + ' / 600';
+});
+
+/* ==================== Delegated events ==================== */
+document.addEventListener('click', function(e){
+  var likeBtn = e.target.closest('[data-like]');
+  if(likeBtn) toggleLike(likeBtn.dataset.like);
+
+  var topicBtn = e.target.closest('.topic-btn');
+  if(topicBtn && topicBtn.dataset.topic){ state.postFilter = topicBtn.dataset.topic; renderPosts(); }
+
+  var tab = e.target.closest('.guide-tab');
+  if(tab && tab.dataset.cat){ state.guideCat = tab.dataset.cat; renderGuide(); }
+});
+
+$('#authArea').addEventListener('click', function(e){
+  if(e.target.closest('#logoutBtn')) doLogout();
+});
+
+$('#navToggle').addEventListener('click', function(){
+  var open = $('#mainNav').classList.toggle('open');
+  $('#navToggle').classList.toggle('open', open);
+  $('#navToggle').setAttribute('aria-expanded', String(open));
+});
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape') closeNav();
+});
+
+/* ==================== Home app strip ==================== */
+function renderFeaturedApps(){
+  $('#appStrip').innerHTML = FEATURED_APPS.map(function(a){
+    return '<a class="app-chip" href="#/guide/' + a.cat + '">' +
+      '<span>' + a.emoji + '</span><span>' + a.name + ' <i class="zh">' + a.zh + '</i></span></a>';
+  }).join('');
+}
+
+/* ==================== Init ==================== */
+(function init(){
+  $('#postTopic').innerHTML = TOPICS.filter(function(t){ return t.id !== 'all'; }).map(function(t){
+    return '<option value="' + t.id + '">' + t.emoji + ' ' + t.label + ' ' + t.zh + '</option>';
+  }).join('');
+  renderFeaturedApps();
+  updateAuthUI();
+  router();
+})();
+</script>
